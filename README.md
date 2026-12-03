@@ -9,6 +9,11 @@ revelar el botín, venderlo o guardarlo, mejorar y reiniciar. La **segunda
 entrega** pule ese bucle con lo que dijeron las primeras partidas de prueba. No
 está todo lo del documento (el final está en *Qué falta*).
 
+**Para verlo de un vistazo:**
+[`PackTycoon_trailer.mp4`](PackTycoon_trailer.mp4) es el tráiler (2 min, tipo
+Steam, grabado del juego de verdad) y [`PackTycoon_documento.pdf`](PackTycoon_documento.pdf)
+cuenta la idea, cómo está construido y las partes importantes del código, con capturas.
+
 ### La idea del juego, en corto
 
 Abres sobres en una mesa de trastienda. Cada sobre es de un tipo (cartas,
