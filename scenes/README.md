@@ -43,6 +43,7 @@ RevealCard.tscn    la tarjeta de revelado
 SettingsPanel.tscn los ajustes
 AscensionPanel.tscn la ascension (el arbol morado)
 PetPanel.tscn      la tienda de mascotas (el gachapon)
+LeaderboardPanel.tscn el salon de la fama (el trofeo de la barra): tus records
 AdminPanel.tscn    trampas para probar (sale en Ajustes solo en depuracion)
 ui/
   game_theme.tres  el tema: la fuente y los colores por defecto de la interfaz

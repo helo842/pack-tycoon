@@ -242,6 +242,18 @@ var save_path := SAVE_PATH
 var play_seconds := 0.0
 ## Cuantas veces se ha hecho rebirth (de la cuenta, no se pierde).
 var rebirth_count := 0
+## Segundos jugados DE LA CUENTA: no se reinician con el rebirth ni con la
+## ascension (play_seconds si). Es el reloj de los tiempos del leaderboard.
+var total_seconds := 0.0
+## LOS RECORDS DEL LEADERBOARD (ver LeaderboardPanel): los tiempos hasta el
+## primer rebirth y la primera ascension (segundos de total_seconds; NO_RECORD
+## "todavia no", OLD_RECORD "paso antes de que hubiera records") y lo mas que se
+## ha llegado a tener de cada moneda. Solo los borra empezar de cero.
+const NO_RECORD := -1.0
+const OLD_RECORD := -2.0
+const RECORDS_START := {"first_rebirth": NO_RECORD, "first_ascension": NO_RECORD,
+	"money": 0, "rebirth_coins": 0, "ascension_points": 0}
+var records: Dictionary = RECORDS_START.duplicate()
 
 
 func _ready() -> void:
@@ -274,6 +286,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	play_seconds += delta
+	total_seconds += delta
+	_note_records()
 	_tick_play(delta)
 	_autosave_left -= delta
 	if _autosave_left <= 0.0:
@@ -685,6 +699,8 @@ func rebirth_missing() -> int:
 func do_rebirth() -> int:
 	if not can_rebirth():
 		return 0
+	if float(records["first_rebirth"]) == NO_RECORD:
+		records["first_rebirth"] = total_seconds
 	var coins := pending_rebirth_coins()
 	rebirth_coins += coins
 	rebirth_count += 1
@@ -778,8 +794,11 @@ func do_ascension() -> int:
 	if not can_ascend():
 		return 0
 	var puntos := ascension_reward()
+	if float(records["first_ascension"]) == NO_RECORD:
+		records["first_ascension"] = total_seconds
 	ascension_points += puntos
 	ascensions += 1
+	_note_records()
 	# El arbol se va ANTES que la partida: _reset_run() mira FABRICA y el dinero
 	# inicial del centro del arbol, y con el arbol vacio salen los de serie.
 	var guardados := {}
@@ -806,6 +825,14 @@ func do_ascension() -> int:
 	abilities_changed.emit()
 	streak_changed.emit(streak)
 	return puntos
+
+
+## Lo mas que se ha tenido de cada moneda. Va en cada frame (_process) y no en
+## cada sitio que suma: monedas y puntos entran por media docena de caminos.
+func _note_records() -> void:
+	records["money"] = maxi(int(records["money"]), money)
+	records["rebirth_coins"] = maxi(int(records["rebirth_coins"]), rebirth_coins)
+	records["ascension_points"] = maxi(int(records["ascension_points"]), ascension_points)
 
 
 ## Los puntos que da ascender: 1 y lo que sumen las Estrellas.
@@ -2195,6 +2222,8 @@ func hard_reset() -> void:
 	_dirty = true
 	play_seconds = 0.0
 	rebirth_count = 0
+	total_seconds = 0.0
+	records = RECORDS_START.duplicate()
 	for path in [save_path, save_path + BACKUP_SUFFIX]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -2260,6 +2289,8 @@ func to_dict() -> Dictionary:
 		"seals": seals,
 		"play_seconds": play_seconds,
 		"rebirth_count": rebirth_count,
+		"total_seconds": total_seconds,
+		"records": records,
 	}
 
 
@@ -2364,6 +2395,17 @@ func _apply(d: Dictionary) -> void:
 				rebirth_coins += int(SkillTree.REFUND[id])
 	ascension_points = maxi(0, int(d.get("ascension_points", 0)))
 	ascensions = maxi(0, int(d.get("ascensions", 0)))
+	total_seconds = maxf(0.0, float(d.get("total_seconds", 0.0)))
+	records = RECORDS_START.duplicate()
+	if typeof(d.get("records")) == TYPE_DICTIONARY:
+		for k in RECORDS_START:
+			records[k] = (d["records"] as Dictionary).get(k, RECORDS_START[k])
+	# Un guardado de antes de los records que ya habia hecho rebirth o ascendido:
+	# ese tiempo no se sabe, y "todavia no" seria mentira.
+	if float(records["first_rebirth"]) == NO_RECORD and (rebirth_count > 0 or ascensions > 0):
+		records["first_rebirth"] = OLD_RECORD
+	if float(records["first_ascension"]) == NO_RECORD and ascensions > 0:
+		records["first_ascension"] = OLD_RECORD
 	# Limpio contra los nodos que existen, como el arbol del rebirth.
 	asc_skills = {}
 	if typeof(d.get("asc_skills")) == TYPE_DICTIONARY:

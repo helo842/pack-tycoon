@@ -929,10 +929,9 @@ func refresh() -> void:
 
 
 ## ¿Se dibuja este nodo? Todos, menos LEYENDA hasta que se puede comprar (o sea,
-## hasta tener todo lo demas) o ya es tuya, y el MERCADO NEGRO, que sale detras de
-## LEYENDA en cuanto es tuya.
+## hasta tener todo lo demas) o ya es tuya.
 static func node_shown(id: String) -> bool:
-	if id != SkillTree.LEGEND and id != SkillTree.MARKET:
+	if id != SkillTree.LEGEND:
 		return true
 	return Game.skill_owned(id) or Game.skill_unlocked(id)
 

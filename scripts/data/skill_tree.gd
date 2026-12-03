@@ -158,13 +158,14 @@ const COST_COINS := 10
 ## Pinchos, y las habilidades recargan el doble de rapido.
 const LEGEND := "legend"
 const COST_LEGEND := 15
-## EL MERCADO NEGRO (ver BlackMarket): detras de LEYENDA y lo mas caro del arbol.
-## No sube ningun numero: abre la furgoneta. Se compra UNA vez y es para siempre
-## (Game.market_unlocked): la primera vez es parte del arbol entero, y despues de
-## ascender ya sale comprado.
+## EL MERCADO NEGRO (ver BlackMarket): barato y cerca del centro (debajo de
+## Frenesi), para que salga pronto en la primera partida y no se amontone con la
+## ascension al final del arbol (2026-12-03, a peticion). No sube ningun numero:
+## abre la furgoneta. Se compra UNA vez y es para siempre (Game.market_unlocked):
+## despues de ascender ya sale comprado.
 const MARKET := "black_market"
 const MARKET_STAT := "market"
-const COST_MARKET := 25
+const COST_MARKET := 4
 const BIG_SCALE := 2.0
 
 ## LOS FINALES DE CAMINO: un nodo grande (CAP_SCALE, menos que LEYENDA) al final
@@ -398,16 +399,6 @@ const NODES: Array = [
 			+ " habilidades se recargan el doble de rápido. Pide todo el árbol.",
 		"effect": "Leyenda",
 	},
-	{
-		"id": MARKET, "stat": MARKET_STAT, "value": 1.0, "cost": COST_MARKET,
-		"pos": Vector2(0, -QOL_STEP * 5.5), "art": "tree_black_market",
-		"req": LEGEND, "scale": CAP_SCALE,
-		"desc": "Abre el mercado negro",
-		"detail": "Una furgoneta aparca en la mesa cada 8-10 minutos con cajas"
-			+ " de contrabando: pueden pagar mucho, nada o traer a la poli."
-			+ " Es para siempre: ni ascender te lo quita.",
-		"effect": "Mercado negro",
-	},
 
 	# --- LA CALIDAD DE VIDA (los interruptores) --------------------------- #
 	#
@@ -521,6 +512,17 @@ const NODES: Array = [
 		"detail": "La golden rain dura 10 s más: 20 s en los que los sobres que"
 			+ " compres pueden traer objetos holo.",
 		"effect": "Tormenta dorada",
+	},
+	# EL MERCADO NEGRO, debajo de Frenesi (enfrente de la Tormenta dorada).
+	{
+		"id": MARKET, "stat": MARKET_STAT, "value": 1.0, "cost": COST_MARKET,
+		"pos": Vector2(-QOL_SIDE, -QOL_STEP * 3.0), "art": "tree_black_market",
+		"req": "abil_frenzy",
+		"desc": "Abre el mercado negro",
+		"detail": "Una furgoneta aparca en la mesa cada 8-10 minutos con cajas"
+			+ " de contrabando: pueden pagar mucho, nada o traer a la poli."
+			+ " Es para siempre: ni ascender te lo quita.",
+		"effect": "Mercado negro",
 	},
 	# --- LA PUNTERIA (rama de la izquierda) ------------------------------- #
 	#
@@ -711,8 +713,6 @@ static func reqs_of(id: String) -> Array:
 	if id == LEGEND:
 		var todos := ids()
 		todos.erase(LEGEND)
-		# El mercado negro va DETRAS de LEYENDA: pedirlo aqui seria un circulo.
-		todos.erase(MARKET)
 		return todos
 	var r = node_by_id(id).get("req", "")
 	if typeof(r) == TYPE_ARRAY:

@@ -3910,6 +3910,7 @@ func _run() -> void:
 
 	await _check_market()
 	await _check_auction()
+	_check_records()
 
 	print("")
 	if _fails.is_empty():
@@ -4368,6 +4369,11 @@ func _check_telarana() -> void:
 func _check_mascotas() -> void:
 	var g = _main._current
 	_check("con HYPER sale la chapa de MASCOTAS", g._pets_btn.visible)
+	g._refresh_top()
+	var trofeo: Rect2 = g._leader_btn.get_global_rect()
+	_check("el trofeo pasa a la izquierda de MASCOTAS sin pisar nada",
+		trofeo.end.x < g._pets_btn.get_global_rect().position.x
+		and g._locker_btn.get_global_rect().end.x < trofeo.position.x)
 	Game.pets = {}
 	Game.rebirth_coins = 0
 	g._open_pets()
@@ -4522,15 +4528,56 @@ func _check_mascotas() -> void:
 	Game.pets = {}
 
 
+## LA CLASIFICACION (Game.records, LeaderboardPanel): los tiempos del primer
+## rebirth y la primera ascension, los maximos, el guardado y los guardados viejos.
+func _check_records() -> void:
+	var antes: Dictionary = Game.to_dict()
+	Game.hard_reset()
+	_check("records: de cero, todavia no", LeaderboardPanel.value_text("first_rebirth") == "Todavía no"
+		and int(Game.records["money"]) == 0)
+	Game.total_seconds = 3725.0
+	Game.money = LootDB.REBIRTH_REQUIRE * 2
+	Game._note_records()
+	Game.do_rebirth()
+	Game._note_records()
+	_check("records: el primer rebirth guarda el tiempo y el dinero maximo se queda",
+		float(Game.records["first_rebirth"]) == 3725.0
+		and int(Game.records["money"]) == LootDB.REBIRTH_REQUIRE * 2
+		and Game.money < LootDB.REBIRTH_REQUIRE
+		and LeaderboardPanel.value_text("first_rebirth") == "1 h 02 min")
+	Game.total_seconds = 9000.0
+	Game.money = LootDB.REBIRTH_REQUIRE * 2
+	Game.do_rebirth()
+	_check("records: el segundo rebirth no lo pisa", float(Game.records["first_rebirth"]) == 3725.0)
+	_check("records: formato del tiempo", LeaderboardPanel.time_text(45.0) == "45 s"
+		and LeaderboardPanel.time_text(750.0) == "12 min 30 s")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Game.to_dict()))
+	Game.hard_reset()
+	Game._apply(d)
+	_check("records: se guardan", float(Game.records["first_rebirth"]) == 3725.0
+		and Game.total_seconds == 9000.0)
+	d.erase("records")
+	d["ascensions"] = 1
+	Game.hard_reset()
+	Game._apply(d)
+	_check("records: guardado de antes, ya ascendido -> sin dato, no 'todavia no'",
+		LeaderboardPanel.value_text("first_ascension") == "Sin dato"
+		and LeaderboardPanel.value_text("first_rebirth") == "Sin dato")
+	Game.hard_reset()
+	Game._apply(antes)
+
+
 ## EL MERCADO NEGRO (BlackMarket, Game.market_*): el nodo, la furgoneta, las cajas
 ## y el guardado. Solo la logica: el panel se prueba aparte.
 func _check_market() -> void:
 	var antes: Dictionary = Game.to_dict()
 	Game.hard_reset()
-	_check("mercado: LEYENDA no pide el mercado y el mercado pide LEYENDA",
-		not SkillTree.reqs_of(SkillTree.LEGEND).has(SkillTree.MARKET)
-		and SkillTree.reqs_of(SkillTree.MARKET) == [SkillTree.LEGEND]
-		and SkillTree.node_by_id(SkillTree.MARKET)["cost"] > SkillTree.COST_LEGEND)
+	_check("mercado: barato (3-5), cerca del centro y LEYENDA lo pide como a todos",
+		SkillTree.reqs_of(SkillTree.LEGEND).has(SkillTree.MARKET)
+		and SkillTree.reqs_of(SkillTree.MARKET) == ["abil_frenzy"]
+		and int(SkillTree.node_by_id(SkillTree.MARKET)["cost"]) >= 3
+		and int(SkillTree.node_by_id(SkillTree.MARKET)["cost"]) <= 5
+		and RebirthPanel.node_shown(SkillTree.MARKET))
 	_check("mercado: sin el nodo la furgoneta no llega",
 		Game.market_step(9999.0) == "" and not Game.van_here())
 	Game.market_unlocked = true

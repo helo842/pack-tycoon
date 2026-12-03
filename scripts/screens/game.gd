@@ -22,6 +22,16 @@ const LOCKER_SCENE := preload("res://scenes/LockerPanel.tscn")
 const REBIRTH_SCENE := preload("res://scenes/RebirthPanel.tscn")
 const ASCENSION_SCENE := preload("res://scenes/AscensionPanel.tscn")
 const PET_SCENE := preload("res://scenes/PetPanel.tscn")
+const LEADERBOARD_SCENE := preload("res://scenes/LeaderboardPanel.tscn")
+## LA FILA DE ICONOS DE LA BARRA (apertura, compra, armario) y EL TROFEO de la
+## salon de la fama, que va pegado a la TIENDA. Cuando sale MASCOTAS (tras HYPER) se
+## queda el hueco de al lado de la tienda y el trofeo pasa a su izquierda: los
+## tres iconos se corren 48 px (entre "Mesa 8/8" y el primero quedan 16) y la
+## chapa de MASCOTAS mide 160 en vez de 200.
+const TOP_ICONS_X := [808.0, 904.0, 1000.0]
+const TOP_ICONS_SHIFT := 48.0
+const LEADER_X := 1216.0
+const LEADER_X_PETS := 1048.0
 const LIBRETA_SCENE := preload("res://scenes/LibretaPanel.tscn")
 
 ## La LIBRETA (album y encargos): su chapa va al lado de la del armario.
@@ -265,6 +275,8 @@ var _auction: AuctionPanel = null
 var _shelf: Control = null
 var _shelf_cells: Dictionary = {}
 var _pets: PetPanel = null
+var _leaderboard: LeaderboardPanel = null
+var _leader_btn: Button = null
 var _reveal: RevealCard = null
 var _auto_open_btn: Button = null
 var _auto_buy_btn: Button = null
@@ -775,12 +787,18 @@ func _build_top_bar() -> void:
 	shop.pressed.connect(_open_shop)
 	add_child(shop)
 
-	# LA TIENDA DE MASCOTAS, a la izquierda de la TIENDA, en el hueco que dejo
-	# VENDER (1056..1256, con 16 px a cada lado). Escondida hasta comprar HYPER.
-	_pets_btn = UIKit.small_button("Mascotas", "tree_pet_capsule", Vector2(1156, 58), 200, 24)
+	# LA TIENDA DE MASCOTAS, a la izquierda de la TIENDA (1096..1256, 16 px hasta
+	# ella). Escondida hasta comprar HYPER.
+	_pets_btn = UIKit.small_button("Mascotas", "tree_pet_capsule", Vector2(1176, 58), 160, 24)
 	_pets_btn.tooltip_text = "Tienda de mascotas: cuatro máquinas de gachapón"
 	_pets_btn.pressed.connect(_open_pets)
 	add_child(_pets_btn)
+
+	# EL SALON DE LA FAMA: el trofeo, colocado en _refresh_top (depende de MASCOTAS).
+	_leader_btn = UIKit.icon_button("ui_icon_achievement", Vector2(LEADER_X, 58), 80.0,
+			"Salón de la fama: tus récords")
+	_leader_btn.pressed.connect(_open_leaderboard)
+	add_child(_leader_btn)
 
 	# LA HUCHA, AL LADO DE LA TIENDA Y DEL MISMO TAMANO QUE ELLA: misma chapa de
 	# 256 y mismo pedido de fuente, con el cerdito al lado de la palabra como la
@@ -1426,6 +1444,22 @@ func _open_pets() -> void:
 	_pets = PET_SCENE.instantiate() as PetPanel
 	_pets.closed.connect(_close_pets)
 	_main().push_veil(_pets)
+
+
+## El salon de la fama (ver LeaderboardPanel).
+func _open_leaderboard() -> void:
+	if _leaderboard != null:
+		return
+	Sound.click()
+	_leaderboard = LEADERBOARD_SCENE.instantiate() as LeaderboardPanel
+	_leaderboard.closed.connect(_close_leaderboard)
+	_main().push_veil(_leaderboard)
+
+
+func _close_leaderboard() -> void:
+	if _leaderboard != null:
+		_main().pop_veil(_leaderboard)
+		_leaderboard = null
 
 
 func _close_pets() -> void:
@@ -2082,6 +2116,15 @@ func _refresh_top() -> void:
 		UIKit.dim_icon_button(_locker_btn, Game.locker_slots() <= 0)
 	if is_instance_valid(_pets_btn):
 		_pets_btn.visible = Game.pet_shop_shown()
+	if is_instance_valid(_leader_btn):
+		var mascotas := Game.pet_shop_shown()
+		var corre := -TOP_ICONS_SHIFT if mascotas else 0.0
+		var iconos := [_auto_open_btn, _auto_buy_btn, _locker_btn]
+		for i in iconos.size():
+			var b := iconos[i] as Button
+			if is_instance_valid(b):
+				b.position.x = float(TOP_ICONS_X[i]) + corre - b.size.x * 0.5
+		_leader_btn.position.x = (LEADER_X_PETS if mascotas else LEADER_X) - _leader_btn.size.x * 0.5
 	_refresh_rebirth()
 
 

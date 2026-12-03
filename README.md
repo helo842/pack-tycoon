@@ -712,11 +712,14 @@ tarda algo más.
 #### El mercado negro (la furgoneta y sus cajas, 2026-11-24)
 
 Diseño en el vault (`Juego/Mercado negro.md`). Se abre con el nodo **MERCADO NEGRO**
-del árbol (`SkillTree.MARKET`, 25 monedas, **detrás de LEYENDA**: LEYENDA ya no lo
-pide, ver `SkillTree.reqs_of`). Solo se ve con LEYENDA comprada. **Se compra una vez y es
-para siempre** (`Game.market_unlocked`): la primera vez hace falta para tener el
-árbol entero; después de ascender sale ya comprado (`Game.skill_level` lo da por
-tenido).
+del árbol (`SkillTree.MARKET`, **4 monedas, debajo de Frenesí**, enfrente de la
+Tormenta dorada). Hasta el 2026-12-03 iba detrás de LEYENDA y costaba 25: salía
+justo antes de ascender, con todo lo demás a la vez, y se movió (a petición) para
+que llegue pronto en la primera partida y el contenido se reparta por el juego.
+Ahora LEYENDA lo pide como a cualquier otro nodo. **Se compra una vez y es para
+siempre** (`Game.market_unlocked`): después de ascender sale ya comprado
+(`Game.skill_level` lo da por tenido). Con el cambio el juego entero pasa de
+23,3 a 23,4 h (el simulador ya compraba el nodo más barato primero).
 
 Desde entonces una **furgoneta negra** aparca en la esquina de abajo a la derecha
 de la mesa cada **8-10 min de juego** y se queda **90 s** (`BlackMarket.VAN_*`). El
@@ -853,7 +856,8 @@ propio (dieciséis objetos nuevos con sus diez notas, en `tools/loot_designs.py`
 #### La tienda de mascotas (el gachapón)
 
 Al comprar **HYPER** sale la chapa **MASCOTAS** en la barra de arriba, al lado
-de la TIENDA (`Game.pet_shop_shown`). Abre `PetPanel`: a la izquierda la
+de la TIENDA (`Game.pet_shop_shown`); el trofeo del salón de la fama pasa a su
+izquierda (ver *El salón de la fama*). Abre `PetPanel`: a la izquierda la
 máquina y el botón **TIRAR**, a la derecha las seis fichas de la máquina (la
 mascota, sus cinco puntos de nivel y lo que da). Hay **cuatro máquinas**, una
 por página, que se cambian con las flechas de encima de la máquina
@@ -1220,6 +1224,32 @@ así que la banda del test de humo subió de 19 a 26.
   "pulsa" en la zona dorada, con la leyenda de colores; a la derecha el juego en
   cinco pasos y las teclas. Los números salen de `Gameplay` y `LootDB`.
 
+### El salón de la fama (leaderboard, 2026-12-03)
+
+El **trofeo** de la barra de arriba (`ui_icon_achievement`) va pegado a la
+TIENDA; cuando sale MASCOTAS ocupa ella ese hueco y el trofeo pasa a su
+izquierda: los tres iconos de la barra se corren 48 px y la chapa de MASCOTAS
+mide 160 en vez de 200 (`game.gd`, `TOP_ICONS_*` y `LEADER_X*`). Abre
+`LeaderboardPanel`, el **salón de la fama**, en **negro y oro** (pedido: «es un salón
+de fama, lo mejor de lo mejor»): la chapa de la tienda teñida de oro, terciopelo
+oscuro, doble marco dorado, polvo de oro que sube, dos coronas de LEYENDA junto al
+título y tu fila como una placa dorada que brilla, con tres placas vacías debajo
+(plata, bronce...) para los demás jugadores. Tiene **cinco pestañas**: tiempo hasta el
+primer **rebirth**, hasta la primera **ascensión**, y lo más que has tenido de
+**dinero**, **monedas** de rebirth y **puntos** de ascensión.
+
+Los récords viven en `Game.records` y los tiempos se cuentan con
+`Game.total_seconds` (tiempo de juego de la cuenta: no se reinicia con el
+rebirth ni con la ascensión, al contrario que `play_seconds`). Los máximos se
+apuntan en cada frame (`Game._note_records`), porque las monedas entran por
+muchos sitios. Solo los borra **Reiniciar**. Un guardado de antes de los récords
+que ya había hecho rebirth o ascendido sale con «Sin dato» (no se sabe cuánto
+tardó) en vez de «Todavía no». El panel de ADMIN también cuenta para los máximos.
+
+**Sin servidor sale solo tu fila.** Para ver a los demás jugadores hace falta una
+base de datos que reciba los récords y devuelva la lista; la tabla ya tiene sus
+columnas (puesto, jugador, valor) y bastaría con pintar más filas ordenadas.
+
 ### El panel de ADMIN (solo para probar)
 
 En una versión de depuración (desde el editor o un export "con depuración")
@@ -1289,7 +1319,8 @@ scenes/                un nodo raíz por pantalla (ver scenes/README.md)
   Main.tscn Game.tscn Menu.tscn ShopPanel.tscn AutoBuyPanel.tscn
   AutoStorePanel.tscn LockerPanel.tscn LibretaPanel.tscn RebirthPanel.tscn
   ItemCard.tscn SkillCard.tscn RevealCard.tscn SettingsPanel.tscn
-  CreditsPanel.tscn HelpPanel.tscn (la intro va sin .tscn: IntroScreen.new())
+  CreditsPanel.tscn HelpPanel.tscn LeaderboardPanel.tscn
+  (la intro va sin .tscn: IntroScreen.new())
   ui/game_theme.tres   el tema: la fuente y los colores de la interfaz
 
 tools/                 los generadores de Python (ver tools/README.md)
@@ -1613,7 +1644,8 @@ el árbol del rebirth: la mejora del centro, cuatro caminos de números —tres 
 ellos estirados dos anillos más— y la rama de calidad de vida con el auto
 guardar; estirar un camino es añadir una fila a `SkillTree.NODES`). Los
 **encargos** hacen de logros cortos (con premio según la dificultad), y los
-eventos de mercado son el VIP y la hora feliz. Faltan **logros permanentes** (de
+eventos de mercado son el VIP y la hora feliz. El **salón de la fama** ya guarda récords de la cuenta, pero solo
+los tuyos (falta un servidor para comparar). Faltan **logros permanentes** (de
 la cuenta, no de la partida).
 
 **Equilibrio pendiente** — las **zapatillas** del armario son las flojas: con

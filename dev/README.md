@@ -21,6 +21,8 @@ input_test.gd    el test del RATON. Manda clics y arrastres sinteticos y
                  desde el boton de la barra
 screenshots.gd   guarda un PNG de cada pantalla en user://shots/
 probe_font.gd    mide de verdad cuanto ocupa cada rotulo con la fuente
+probe_bar.gd     guarda la barra de arriba con y sin MASCOTAS y el panel de la
+                 clasificacion (xvfb-run $G --path . res://dev/ProbeBar.tscn)
 probe_pop.gd     pinta un numero de dano normal y uno critico sobre el fondo y
                  guarda el PNG, para poder medir en el pixel que color sale:
                  los digitos ya vienen pintados de oro y el color del numero es

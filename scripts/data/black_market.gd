@@ -1,7 +1,7 @@
 # BlackMarket - el MERCADO NEGRO: la furgoneta, sus cajas y lo que sale de ellas.
 #
 # Se abre con el nodo MERCADO NEGRO del arbol del rebirth (SkillTree.MARKET,
-# detras de LEYENDA y el mas caro). Desde entonces una FURGONETA aparca en el
+# debajo de Frenesi, 4 monedas). Desde entonces una FURGONETA aparca en el
 # borde de la mesa cada VAN_EVERY segundos de juego y se queda VAN_LIFE. El reloj
 # vive en Game (market_next) y NO se reinicia con el rebirth: en las partidas
 # cortas del final de la telaraña no saldria nunca.
